@@ -62,6 +62,7 @@ Nützliche Optionen:
 | `--hitze 0.5` | Hitzeflimmern: das Bild wabert ständig langsam in großen, weichen Wellen (nahtlose Schleife, ca. 3–4 px, mit Zwischenpixeln berechnet): `0` aus, `1` stärker |
 | `--vhs 0.5` | VHS-Linie: etwa alle 8–10 s wandert eine feine, leicht versetzte Zeile in ~3 s von oben nach unten: `0` aus, `1` stärker |
 | `--uebersetzung-font marcellus` | `marcellus` (Standard), `cormorant`, `ebgaramond`, `lora` (kursiv), `system` oder Pfad zu einer .ttf |
+| `--schlicht` | schlichter Hintergrund mit weichem Leuchten in der Mitte, ohne Partikel/Hitzeflimmern/VHS/Glitch |
 | `--hintergrund bild.jpg` / `clip.mp4` | eigener Hintergrund (Video wird geloopt, `--abdunkeln 0.35`); ist es dieselbe Datei wie die Rezitation, wird es wie der Ton zugeschnitten und läuft synchron |
 | `--basmala auto/ja/nein` | `auto` = Basmala erwartet, wenn ab Vers 1 gelesen wird (nicht bei Sure 1 und 9) |
 | `--istiadha` | Aufnahme beginnt mit „A'udhu billahi minasch-schaitanir-radschim“ |
@@ -186,3 +187,15 @@ Draft übernehmen.
   2005, also aus der V1-Zeit, und ist dort nur als Windows-Installer zu haben.)
   (Cache: `~/.cache/koran-video/`, änderbar mit `KORAN_VIDEO_CACHE`)
 - Isti'adha-Text: `UthmanicHafs.otf` aus dem Repo (dafür gibt es keine Glyphen-Codes)
+
+## Lange Aufnahmen bereinigen
+
+`bereinigen.py` schneidet aus einer Rezitationsaufnahme Gerede, Fehlversuche und zu lange Pausen heraus,
+bevor das Video entsteht:
+
+```bash
+python3 tools/koran-video/bereinigen.py aufnahme.mp3 --sure 56 --von 1 --bis 96 --ausgabe koran-video-ausgabe/056_001-096
+```
+
+Ergebnis: `bereinigt.m4a`, `schnitte.txt` (jede Entscheidung mit Grund) und `schnitte.json` (von Hand
+korrigierbar, dann mit `--schnitte schnitte.json` neu anwenden, ohne neue Erkennung).

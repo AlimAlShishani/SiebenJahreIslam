@@ -143,10 +143,14 @@ def doppelte_wortfolgen(words: list[tuple[str, float, float]], segs: list[Segmen
     """Wortfolgen (1–4 Wörter), die in der Transkription direkt zweimal hintereinander stehen – meist hat der
     Rezitator neu angesetzt („هو الله هو الله …“). Folgen, die schon im Korantext doppelt stehen (دَكًّا دَكًّا),
     zählen nicht. Rückgabe: [(Zeit der Wiederholung, Text)]."""
-    erwartet = [normalize(w.text) for sg in segs for w in sg.words if not w.is_end]
+    # ohne Alif vergleichen: der Korantext schreibt سَلَـٰمًا mit kleinem Alif, Whisper „سلاما“
+    def kern(w):
+        return normalize(w).replace("ا", "")
+
+    erwartet = [kern(w.text) for sg in segs for w in sg.words if not w.is_end]
     im_text = {tuple(erwartet[i:i + n]) for n in range(1, max_n + 1) for i in range(len(erwartet) - 2 * n + 1)
                if erwartet[i:i + n] == erwartet[i + n:i + 2 * n]}
-    gehoert = [normalize(w) for w, _, _ in words]
+    gehoert = [kern(w) for w, _, _ in words]
     out, i = [], 0
     while i < len(gehoert):
         for n in range(max_n, 0, -1):

@@ -344,8 +344,10 @@ def _save(img: Image.Image, path: Path, shadow: bool, glow: float, glow_color: s
     img.save(path, optimize=True)
 
 
-def make_background(size: tuple[int, int], path: Path) -> None:
-    """Standard-Hintergrund: dunkler, ruhiger Verlauf mit Vignette."""
+def make_background(size: tuple[int, int], path: Path, leuchten: float = 0.0) -> None:
+    """Standard-Hintergrund: dunkler, ruhiger Verlauf mit Vignette.
+
+    leuchten > 0: zusätzlich ein weiches Leuchten in der Bildmitte hinter dem Text (schlichter Hintergrund)."""
     import numpy as np
 
     W, H = size
@@ -356,6 +358,11 @@ def make_background(size: tuple[int, int], path: Path) -> None:
     base = top * (1 - y) + bottom * y
     r2 = x**2 * 0.6 + ((y - 0.42) * 1.6) ** 2
     vign = 1.12 - 0.35 * np.clip(r2, 0, 1.6)
+    if leuchten > 0:
+        # elliptisch, breiter als hoch, mittig knapp über der Bildmitte; weich auslaufend
+        sx = 0.75 if W >= H else 1.1
+        d2 = (x / sx) ** 2 + ((y - 0.47) / 0.42) ** 2
+        base = base + np.exp(-d2 * 2.2) * np.array([30, 52, 64], float) * leuchten
     # leichtes Rauschen gegen Farbstreifen (Banding) nach der Video-Kompression
     noise = np.random.default_rng(7).normal(0, 1.2, (H, W, 1))
     rgb = np.clip(base * vign + noise, 0, 255).round().astype("uint8")

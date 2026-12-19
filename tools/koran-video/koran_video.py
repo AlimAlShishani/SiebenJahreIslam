@@ -377,6 +377,8 @@ def parse_args(argv=None):
     p.add_argument("--vhs", type=float, default=0.5,
                    help="VHS-Linie: ab und zu wandert eine feine Versatz-Linie von oben nach unten: 0 = aus, 0.5 = Standard, 1 = stärker")
     p.add_argument("--glitch", type=float, default=0.5, help="ganz leichter, seltener Farbversatz (Glitch): 0 = aus, 0.5 = dezent (Standard), 1 = etwas deutlicher")
+    p.add_argument("--schlicht", action="store_true",
+                   help="schlichter Hintergrund: weiches Leuchten in der Bildmitte, ohne Partikel, Hitzeflimmern, VHS-Linie und Glitch")
     p.add_argument("--uebersetzung-font", default="marcellus",
                    help="Schrift der Übersetzung: marcellus (Standard), cormorant, ebgaramond, lora (kursiv), system oder Pfad zu .ttf")
     p.add_argument("--hintergrund", type=Path, help="Hintergrundbild oder -video (Standard: dunkler Verlauf)")
@@ -395,6 +397,8 @@ def parse_args(argv=None):
     if not (args.audio and args.sure and args.von):
         p.error("Audio, --sure und --von sind nötig (oder --alle-fonts ORDNER)")
     args.bis = args.bis or args.von
+    if args.schlicht:
+        args.partikel = args.hitze = args.vhs = args.glitch = 0.0
     return args
 
 
@@ -555,7 +559,7 @@ def main(argv=None) -> None:
         shutil.copyfile(args.hintergrund, bg)
     else:
         bg = capcut / "hintergrund.png"
-        make_background(size, bg)
+        make_background(size, bg, leuchten=0.8 if args.schlicht else 0.0)
 
     # 4) Partikel + Video
     particles = None

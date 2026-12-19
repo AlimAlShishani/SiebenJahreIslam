@@ -40,6 +40,23 @@ Tool: `tools/koran-video/koran_video.py` (Doku: `tools/koran-video/README.md`).
    "[0:a][1:a]concat=n=2:v=0:a=1[a]" -map "[a]" koran-video-ausgabe/<…>/rezitation.m4a`), diese Datei
    in Schritt A und C verwenden und im Erkennungs-Log prüfen, dass an der Nahtstelle nichts fehlt
    oder doppelt ist (Wiederholungen fängt der Abgleich ab).
+   **Lange Aufnahmen bereinigen** (Nutzerwunsch: „zu lange Pausen, Gerede und Fehler rausschneiden“) –
+   immer als Erstes, bevor Schritt A läuft:
+   ```bash
+   python3 tools/koran-video/bereinigen.py "<audio>" --sure S --von A --bis B --ausgabe koran-video-ausgabe/<…>
+   ```
+   Zerlegt an Pausen, transkribiert jedes Sprechstück einzeln und ordnet es dem Korantext zu
+   (Buchstabenfolgen, mit Vorliebe für die aktuelle Stelle). Raus: Stücke ohne Korantext (Gerede),
+   Fehlversuche (ein späteres Stück liest dieselbe Stelle von vorn), Wiederholungen ohne neue Wörter;
+   Pausen über 1,4 s werden auf 0,9 s gekürzt. Ein natürlicher Neuansatz ein paar Wörter zurück bleibt.
+   `schnitte.txt` lesen und jede ✂-Zeile prüfen; Fehlentscheidungen in `schnitte.json` (`behalten`)
+   korrigieren und mit `--schnitte …/schnitte.json` neu anwenden. Danach Schritt A mit `bereinigt.m4a`
+   (umbenennen in `rezitation_bereinigt.m4a`) und als Gegenprobe prüfen, dass alle Verse in Reihenfolge
+   erkannt werden. Stolperer ohne Pause innerhalb eines Stücks findet das Werkzeug nicht – die
+   ACHTUNG-Hinweise in planung.txt zeigen solche Stellen; dort mit Lautstärkeverlauf und Whisper auf
+   Teilfenstern nachsehen (oft ist es nur eine lange Dehnung oder eine verschobene Versgrenze).
+   „Simple background glow“ / schlicht → `--schlicht` (weiches Leuchten in der Mitte, keine Partikel,
+   kein Hitzeflimmern, keine VHS-Linie, kein Glitch).
 2. **Abhängigkeiten** (einmal pro Session, ffmpeg muss vorhanden sein):
    `pip install -q -r tools/koran-video/requirements.txt`
 3. **Schritt A – Zeitstempel + Planungsgrundlage** (ca. 1 min pro Minute Audio):
