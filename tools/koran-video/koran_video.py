@@ -379,6 +379,8 @@ def parse_args(argv=None):
     p.add_argument("--glitch", type=float, default=0.5, help="ganz leichter, seltener Farbversatz (Glitch): 0 = aus, 0.5 = dezent (Standard), 1 = etwas deutlicher")
     p.add_argument("--schlicht", action="store_true",
                    help="schlichter Hintergrund: weiches Leuchten in der Bildmitte, ohne Partikel, Hitzeflimmern, VHS-Linie und Glitch")
+    p.add_argument("--schwarzweiss", action="store_true",
+                   help="nur Schwarz-Weiß: alle Farben aus dem Plan ignorieren, Hintergrund neutral grau")
     p.add_argument("--uebersetzung-font", default="marcellus",
                    help="Schrift der Übersetzung: marcellus (Standard), cormorant, ebgaramond, lora (kursiv), system oder Pfad zu .ttf")
     p.add_argument("--hintergrund", type=Path, help="Hintergrundbild oder -video (Standard: dunkler Verlauf)")
@@ -498,6 +500,9 @@ def main(argv=None) -> None:
                                    auto=not args.nicht_teilen)
     for note in notes:
         log(f"  Hinweis: {note}")
+    if args.schwarzweiss:
+        for sc in screens:
+            sc.color = None
     layout = "oben" if args.layout == "oben" else "mitte"
     write_screen_list(screens, out)
     write_srt(screens, capcut / "arabisch.srt", "text")
@@ -559,7 +564,7 @@ def main(argv=None) -> None:
         shutil.copyfile(args.hintergrund, bg)
     else:
         bg = capcut / "hintergrund.png"
-        make_background(size, bg, leuchten=0.8 if args.schlicht else 0.0)
+        make_background(size, bg, leuchten=0.4 if args.schlicht else 0.0, schwarzweiss=args.schwarzweiss)
 
     # 4) Partikel + Video
     particles = None

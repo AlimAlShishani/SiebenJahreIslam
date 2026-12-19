@@ -55,8 +55,10 @@ Tool: `tools/koran-video/koran_video.py` (Doku: `tools/koran-video/README.md`).
    erkannt werden. Stolperer ohne Pause innerhalb eines Stücks findet das Werkzeug nicht – die
    ACHTUNG-Hinweise in planung.txt zeigen solche Stellen; dort mit Lautstärkeverlauf und Whisper auf
    Teilfenstern nachsehen (oft ist es nur eine lange Dehnung oder eine verschobene Versgrenze).
-   „Simple background glow“ / schlicht → `--schlicht` (weiches Leuchten in der Mitte, keine Partikel,
-   kein Hitzeflimmern, keine VHS-Linie, kein Glitch).
+   „Simple background glow“ / schlicht → `--schlicht --glow 0.2` (weiches Leuchten in der Mitte, keine
+   Partikel, kein Hitzeflimmern, keine VHS-Linie, kein Glitch; der Standard-Glow 0.45 erzeugte dem Nutzer
+   „zu viel Bloom“). „Keine verschiedenen Farben, einfach schwarz-weiß“ → `--schwarzweiss` (alle Farben
+   aus dem Plan aus, Hintergrund neutral grau).
 2. **Abhängigkeiten** (einmal pro Session, ffmpeg muss vorhanden sein):
    `pip install -q -r tools/koran-video/requirements.txt`
 3. **Schritt A – Zeitstempel + Planungsgrundlage** (ca. 1 min pro Minute Audio):
