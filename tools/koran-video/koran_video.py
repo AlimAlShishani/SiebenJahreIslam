@@ -370,15 +370,16 @@ def parse_args(argv=None):
                    help="16:9 = Querformat (Standard), 9:16 = Hochformat für Reels/Shorts/TikTok, 1:1, 4:5")
     p.add_argument("--glow", type=float, default=0.45, help="Leuchten um den arabischen Text: 0 = aus, 0.45 = dezent (Standard), 0.8 = kräftig")
     p.add_argument("--glow-farbe", default="#FFFFFF", help="Farbe des Leuchtens, z. B. #F6D58E für warmes Gold")
-    p.add_argument("--partikel", type=float, default=0.5, help="schwebende Lichtpartikel: 0 = aus, 0.5 = dezent (Standard), 1 = viele/hell")
+    p.add_argument("--partikel", type=float, default=None, help="schwebende Lichtpartikel: 0 = aus, 0.5 = dezent (Standard), 1 = viele/hell")
     p.add_argument("--partikel-farbe", default="#FFE9B8", help="Farbe der Partikel (Standard warmes Weiß)")
-    p.add_argument("--hitze", type=float, default=0.5,
+    p.add_argument("--hitze", type=float, default=None,
                    help="Hitzeflimmern: ständiges sanftes Wabern des Bildes (Schleife): 0 = aus, 0.5 = Standard, 1 = stark")
-    p.add_argument("--vhs", type=float, default=0.5,
+    p.add_argument("--vhs", type=float, default=None,
                    help="VHS-Linie: ab und zu wandert eine feine Versatz-Linie von oben nach unten: 0 = aus, 0.5 = Standard, 1 = stärker")
-    p.add_argument("--glitch", type=float, default=0.5, help="ganz leichter, seltener Farbversatz (Glitch): 0 = aus, 0.5 = dezent (Standard), 1 = etwas deutlicher")
+    p.add_argument("--glitch", type=float, default=None, help="ganz leichter, seltener Farbversatz (Glitch): 0 = aus, 0.5 = dezent (Standard), 1 = etwas deutlicher")
     p.add_argument("--schlicht", action="store_true",
-                   help="schlichter Hintergrund: weiches Leuchten in der Bildmitte, ohne Partikel, Hitzeflimmern, VHS-Linie und Glitch")
+                   help="schlichter Hintergrund: weiches Leuchten in der Bildmitte; Partikel, Hitzeflimmern, VHS-Linie und "
+                        "Glitch aus, außer sie werden ausdrücklich gesetzt (z. B. --hitze 0.25)")
     p.add_argument("--schwarzweiss", action="store_true",
                    help="nur Schwarz-Weiß: alle Farben aus dem Plan ignorieren, Hintergrund neutral grau")
     p.add_argument("--uebersetzung-font", default="marcellus",
@@ -399,8 +400,10 @@ def parse_args(argv=None):
     if not (args.audio and args.sure and args.von):
         p.error("Audio, --sure und --von sind nötig (oder --alle-fonts ORDNER)")
     args.bis = args.bis or args.von
-    if args.schlicht:
-        args.partikel = args.hitze = args.vhs = args.glitch = 0.0
+    # Effekte: ausdrücklich gesetzte Werte gelten immer; sonst Standard 0.5, bei --schlicht aus
+    for name in ("partikel", "hitze", "vhs", "glitch"):
+        if getattr(args, name) is None:
+            setattr(args, name, 0.0 if args.schlicht else 0.5)
     return args
 
 
