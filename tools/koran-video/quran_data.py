@@ -29,6 +29,8 @@ FONT_DIR = CACHE_DIR / "fonts"  # Unterordner qcf_v1 / qcf_v2
 
 ISTIADHA_TEXT = "أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيْطَـٰنِ ٱلرَّجِيمِ"
 ISTIADHA_UEBERSETZUNG = "Ich suche Schutz bei Allah vor dem gesteinigten Satan."
+ISTIADHA_ENGLISCH = "I seek refuge in Allah from Satan, the accursed."
+DEUTSCHE_UEBERSETZUNGEN = {208, 27}      # Abu Rida, Bubenheim – sonst bekommt die Isti'adha die englische Zeile
 
 
 @dataclass
@@ -154,7 +156,9 @@ def build_segments(
         raise SystemExit(f"Sure {surah} hat {len(verses)} Verse – Bereich {von}-{bis} ist ungültig.")
     segs: list[Segment] = []
     if istiadha:
-        segs.append(Segment("istiadha", "istiadha", [], ISTIADHA_TEXT, ISTIADHA_UEBERSETZUNG if translation_id else "",
+        uebers = "" if not translation_id else (ISTIADHA_UEBERSETZUNG if translation_id in DEUTSCHE_UEBERSETZUNGEN
+                                                 else ISTIADHA_ENGLISCH)
+        segs.append(Segment("istiadha", "istiadha", [], ISTIADHA_TEXT, uebers,
                             meta={"optional": istiadha == "auto"}))
     if basmala:
         fatiha1 = chapter_verses(1, translation_id)[0]
