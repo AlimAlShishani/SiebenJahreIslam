@@ -58,7 +58,10 @@ Tool: `tools/koran-video/koran_video.py` (Doku: `tools/koran-video/README.md`).
    „Simple background glow“ / schlicht → `--schlicht --glow 0.2` (weiches Leuchten in der Mitte, keine
    Partikel, kein Hitzeflimmern, keine VHS-Linie, kein Glitch; der Standard-Glow 0.45 erzeugte dem Nutzer
    „zu viel Bloom“). „Keine verschiedenen Farben, einfach schwarz-weiß“ → `--schwarzweiss` (alle Farben
-   aus dem Plan aus, Hintergrund neutral grau).
+   aus dem Plan aus, Hintergrund neutral grau). „Einfach schwarzer Hintergrund und cleanerer Glow“ →
+   zusätzlich `--schwarz --glow-sauber --glow 0.3` (reines Schwarz ohne Verlauf/Leuchten/Vignette; Glow nur
+   als enger Schein dicht an der Schrift, ohne weiten Dunst). Wünscht der Nutzer „ein bisschen“ Bewegung,
+   Glitch, Hitzewelle, die Effekte ausdrücklich klein setzen: `--hitze 0.25 --vhs 0.25 --glitch 0.25`.
 2. **Abhängigkeiten** (einmal pro Session, ffmpeg muss vorhanden sein):
    `pip install -q -r tools/koran-video/requirements.txt`
 3. **Schritt A – Zeitstempel + Planungsgrundlage** (ca. 1 min pro Minute Audio):

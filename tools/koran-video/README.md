@@ -64,6 +64,8 @@ Nützliche Optionen:
 | `--uebersetzung-font marcellus` | `marcellus` (Standard), `cormorant`, `ebgaramond`, `lora` (kursiv), `system` oder Pfad zu einer .ttf |
 | `--schlicht` | schlichter Hintergrund mit weichem Leuchten in der Mitte, ohne Partikel/Hitzeflimmern/VHS/Glitch |
 | `--schwarzweiss` | nur Schwarz-Weiß: Farben aus dem Plan ignorieren, Hintergrund neutral grau |
+| `--schwarz` | einfach reiner schwarzer Hintergrund: kein Verlauf, kein Leuchten, keine Vignette |
+| `--glow-sauber` | sauberer Glow: nur ein enger Schein dicht an der Schrift, ohne weiten Dunst/Bloom (gut mit `--glow 0.3`) |
 | `--hintergrund bild.jpg` / `clip.mp4` | eigener Hintergrund (Video wird geloopt, `--abdunkeln 0.35`); ist es dieselbe Datei wie die Rezitation, wird es wie der Ton zugeschnitten und läuft synchron |
 | `--basmala auto/ja/nein` | `auto` = Basmala erwartet, wenn ab Vers 1 gelesen wird (nicht bei Sure 1 und 9) |
 | `--istiadha` | Aufnahme beginnt mit „A'udhu billahi minasch-schaitanir-radschim“ |

@@ -51,6 +51,7 @@ class Style:
     glyphs: str = "v1"  # QCF-Version: v1 oder v2
     glow: float = 0.0  # Leuchten um den arabischen Text, 0 = aus, ~0.6 dezent, 1 = kräftig
     glow_color: str = "#FFFFFF"
+    glow_sauber: bool = False  # nur ein enger Schein dicht an der Schrift, ohne weiten Dunst (kein Bloom)
 
     translation_font: str = "marcellus"  # Name aus TRANSLATION_FONTS, "system" oder Pfad zu .ttf/.otf
 
@@ -218,7 +219,8 @@ class Renderer:
             else:
                 top = max(int(H * 0.04), area_top + int((area_h - (ar_h + gap + tr_h + extra)) / 2))
             self._draw_arabic(ar_img, seg, top, ar_layout)
-        _save(ar_img, out_ar, self.style.shadow, self.style.glow, self.style.glow_color, self.style.unit)
+        _save(ar_img, out_ar, self.style.shadow, self.style.glow, self.style.glow_color, self.style.unit,
+              sauber=self.style.glow_sauber)
 
         if out_tr is not None:
             tr_img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -275,7 +277,7 @@ def save_layer(img: Image.Image, path: Path, style: Style, grafik: bool = False)
     grafik=True: Das Leuchten bleibt außen um die Grafik und ist etwas schwächer, damit
     die Grautöne (abgewandte Glieder, Felsfacetten) grau bleiben und die Formen scharf.
     """
-    _save(img, path, style.shadow, style.glow, style.glow_color, style.unit, grafik)
+    _save(img, path, style.shadow, style.glow, style.glow_color, style.unit, grafik, sauber=style.glow_sauber)
 
 
 def _google_font(rel: str) -> Path:
@@ -311,8 +313,12 @@ def _balance(lines, space, max_w):
     return out
 
 
+# sauberer Glow: (Radius innen, Radius außen) als Anteil von unit, dann Gewichte innen/außen
+GLOW_SAUBER = [1 / 300, 1 / 150, 1.4, 0.6]
+
+
 def _save(img: Image.Image, path: Path, shadow: bool, glow: float, glow_color: str, unit: float,
-          grafik: bool = False) -> None:
+          grafik: bool = False, sauber: bool = False) -> None:
     alpha = img.getchannel("A")
     if alpha.getbbox():
         layers = []
@@ -328,9 +334,15 @@ def _save(img: Image.Image, path: Path, shadow: bool, glow: float, glow_color: s
             if grafik:
                 # halbtransparente Teile (Grautöne für Tiefe) leuchten kaum
                 quelle = alpha.point(lambda a: a * a // 255)
-            inner = np.asarray(quelle.filter(ImageFilter.GaussianBlur(unit / 160)), np.float32) / 255
-            outer = np.asarray(quelle.filter(ImageFilter.GaussianBlur(unit / 45)), np.float32) / 255
-            g = np.clip((inner * 1.4 + outer * 2.2) * glow * (0.6 if grafik else 1.0), 0, 0.95)
+            if sauber:
+                # sauberer Glow: nur ein enger Schein dicht an der Schrift, kein weiter Dunst
+                inner = np.asarray(quelle.filter(ImageFilter.GaussianBlur(GLOW_SAUBER[0] * unit)), np.float32) / 255
+                outer = np.asarray(quelle.filter(ImageFilter.GaussianBlur(GLOW_SAUBER[1] * unit)), np.float32) / 255
+                g = np.clip((inner * GLOW_SAUBER[2] + outer * GLOW_SAUBER[3]) * glow * (0.6 if grafik else 1.0), 0, 0.85)
+            else:
+                inner = np.asarray(quelle.filter(ImageFilter.GaussianBlur(unit / 160)), np.float32) / 255
+                outer = np.asarray(quelle.filter(ImageFilter.GaussianBlur(unit / 45)), np.float32) / 255
+                g = np.clip((inner * 1.4 + outer * 2.2) * glow * (0.6 if grafik else 1.0), 0, 0.95)
             if grafik:
                 # unter der Grafik kein Leuchten, sonst füllt es die Grautöne mit voller Farbe auf
                 fuss = alpha.point(lambda a: 255 if a > 10 else 0).filter(ImageFilter.GaussianBlur(max(1.5, unit / 700)))
@@ -344,14 +356,20 @@ def _save(img: Image.Image, path: Path, shadow: bool, glow: float, glow_color: s
     img.save(path, optimize=True)
 
 
-def make_background(size: tuple[int, int], path: Path, leuchten: float = 0.0, schwarzweiss: bool = False) -> None:
+def make_background(size: tuple[int, int], path: Path, leuchten: float = 0.0, schwarzweiss: bool = False,
+                    schwarz: bool = False) -> None:
     """Standard-Hintergrund: dunkler, ruhiger Verlauf mit Vignette.
 
     leuchten > 0: zusätzlich ein weiches Leuchten in der Bildmitte hinter dem Text (schlichter Hintergrund).
-    schwarzweiss: neutrales Grau statt des leicht blauen Tons."""
+    schwarzweiss: neutrales Grau statt des leicht blauen Tons.
+    schwarz: einfach reines Schwarz, ohne Verlauf, Leuchten, Vignette oder Rauschen."""
     import numpy as np
 
     W, H = size
+    if schwarz:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        Image.new("RGB", (W, H), (0, 0, 0)).save(path)
+        return
     y = np.linspace(0, 1, H)[:, None, None]
     x = np.linspace(-1, 1, W)[None, :, None]
     top = np.array([24, 24, 24] if schwarzweiss else [18, 30, 40], float)

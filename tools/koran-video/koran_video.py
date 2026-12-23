@@ -369,6 +369,8 @@ def parse_args(argv=None):
     p.add_argument("--format", choices=list(FORMATS), default="16:9",
                    help="16:9 = Querformat (Standard), 9:16 = Hochformat für Reels/Shorts/TikTok, 1:1, 4:5")
     p.add_argument("--glow", type=float, default=0.45, help="Leuchten um den arabischen Text: 0 = aus, 0.45 = dezent (Standard), 0.8 = kräftig")
+    p.add_argument("--glow-sauber", action="store_true",
+                   help="sauberer Glow: nur ein enger Schein dicht an der Schrift, ohne weiten Dunst/Bloom")
     p.add_argument("--glow-farbe", default="#FFFFFF", help="Farbe des Leuchtens, z. B. #F6D58E für warmes Gold")
     p.add_argument("--partikel", type=float, default=None, help="schwebende Lichtpartikel: 0 = aus, 0.5 = dezent (Standard), 1 = viele/hell")
     p.add_argument("--partikel-farbe", default="#FFE9B8", help="Farbe der Partikel (Standard warmes Weiß)")
@@ -382,6 +384,8 @@ def parse_args(argv=None):
                         "Glitch aus, außer sie werden ausdrücklich gesetzt (z. B. --hitze 0.25)")
     p.add_argument("--schwarzweiss", action="store_true",
                    help="nur Schwarz-Weiß: alle Farben aus dem Plan ignorieren, Hintergrund neutral grau")
+    p.add_argument("--schwarz", action="store_true",
+                   help="einfach reiner schwarzer Hintergrund: kein Verlauf, kein Leuchten, keine Vignette")
     p.add_argument("--uebersetzung-font", default="marcellus",
                    help="Schrift der Übersetzung: marcellus (Standard), cormorant, ebgaramond, lora (kursiv), system oder Pfad zu .ttf")
     p.add_argument("--hintergrund", type=Path, help="Hintergrundbild oder -video (Standard: dunkler Verlauf)")
@@ -471,7 +475,7 @@ def main(argv=None) -> None:
     # 3) Szenen: automatische Abschnitte + Plan
     size = FORMATS[args.format]
     base_style = Style(width=size[0], height=size[1], color=args.farbe, arabic_size=args.schriftgroesse,
-                       glyphs=args.glyphen, glow=args.glow, glow_color=args.glow_farbe,
+                       glyphs=args.glyphen, glow=args.glow, glow_color=args.glow_farbe, glow_sauber=args.glow_sauber,
                        translation_font=args.uebersetzung_font)
     renderers: dict = {}
 
@@ -567,7 +571,8 @@ def main(argv=None) -> None:
         shutil.copyfile(args.hintergrund, bg)
     else:
         bg = capcut / "hintergrund.png"
-        make_background(size, bg, leuchten=0.4 if args.schlicht else 0.0, schwarzweiss=args.schwarzweiss)
+        make_background(size, bg, leuchten=0.4 if args.schlicht else 0.0, schwarzweiss=args.schwarzweiss,
+                        schwarz=args.schwarz)
 
     # 4) Partikel + Video
     particles = None
