@@ -71,6 +71,19 @@ Tool: `tools/koran-video/koran_video.py` (Doku: `tools/koran-video/README.md`).
    (`detect_silences`, ≥ 0,3 s): Teile enden an jeder echten Pause, haben mindestens zwei Wörter und
    müssen in beiden Formaten passen (`Renderer.line_count`; bei geplanten Teilen prüft das Tool die
    Zeilen nicht selbst). Ein Plan, dessen Teile in 16:9 in eine Zeile passen, gilt auch für 9:16.
+   (4) **Übersetzung zu den Teilen von Hand zuordnen:** Automatisch geteilte Verse bekommen ihre Übersetzung
+   nur grob nach Länge; bei al-Kahf stand dadurch „Oh,“ unter „مال هذا الكتاب“ (76 Verse betroffen). Steht im
+   Log „ACHTUNG – Teil-Übersetzung nur grob aufgeteilt“, NICHT rendern, sondern für diese Verse `teile` mit
+   passender `uebersetzung` in den Plan schreiben – an Sinngrenzen, je Format eigene Teile, und prüfen, dass
+   die Teile zusammen wieder genau die ganze Übersetzung ergeben. (5) Gleich nach Beginn des Renderns
+   `textbogen.py <ordner>` laufen lassen und alle Textbilder ansehen, nicht erst das fertige Video.
+   (6) **Lesefehler gegenprüfen:** Das Modell „small“ übersieht Fehler. Alle behaltenen Stücke mit dem
+   Tarteel-Modell (`OdyAsh/faster-whisper-base-ar-quran`, läuft in faster-whisper, Arrays aus
+   `timing.load_audio`) transkribieren und mit dem Koran vergleichen. Bei jeder Abweichung, die keine
+   Schreibweise ist, mit einem zweiten Modell und einer Gegenprobe klären: dieselbe Stelle bei bekannten
+   Rezitatoren (`https://everyayah.com/data/Husary_128kbps/SSSVVV.mp3`). Hören die Modelle dort das richtige
+   Wort und nur beim Nutzer ein anderes, ist es sehr wahrscheinlich ein Lesefehler → dem Nutzer mit Zeit im
+   Video sagen (so fielen in al-Waqi'ah „قليلا“ statt „قيلا“ in 56:26 und „شجرة“ statt „شجر“ in 56:52 auf).
    „Simple background glow“ / schlicht → `--schlicht --glow 0.2` (weiches Leuchten in der Mitte, keine
    Partikel, kein Hitzeflimmern, keine VHS-Linie, kein Glitch; der Standard-Glow 0.45 erzeugte dem Nutzer
    „zu viel Bloom“). „Keine verschiedenen Farben, einfach schwarz-weiß“ → `--schwarzweiss` (alle Farben

@@ -33,7 +33,11 @@ Was dabei passiert:
 5. **Video bauen:** Hintergrund, Partikel, Szenen (mit sanfter Blende, Grafiken
    schweben leicht) und Audio werden zu `video.mp4` zusammengesetzt – in Abschnitten
    (je Szene), die in `abschnitte/` zwischengespeichert werden. Bei einer Korrektur
-   werden nur die Abschnitte neu gerendert, deren Inhalt sich geändert hat.
+   werden nur die Abschnitte neu gerendert, deren Inhalt sich geändert hat (auch wenn
+   sich ihre laufende Nummer verschiebt). Zeichen, die der Übersetzungs-Schrift fehlen,
+   werden ersetzt (ḥ → h, ḍ → d, ﷺ → ausgeschriebener Segenswunsch). `python
+   tools/koran-video/textbogen.py <ausgabeordner>` legt alle Textbilder auf
+   Kontaktbögen, um die Teil-Übersetzungen auf einen Blick zu prüfen.
 6. **CapCut-Paket:** alle Einzelteile, damit du in CapCut alles anpassen kannst.
 
 ## Benutzung

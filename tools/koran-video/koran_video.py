@@ -294,6 +294,7 @@ def build_video(
     code = hashlib.sha1((inspect.getsource(_render_abschnitt) + inspect.getsource(effects)).encode()).hexdigest()
     basis = [code, list(size), darken, glitch, hitze, vhs, digest(background), digest(particles)]
     auftraege, dateien = [], []
+    vorhanden = {p.stem.rsplit("_", 1)[-1]: p for p in cache.glob("abschnitt_*.mp4")}
     for i, (fa, fb) in enumerate(zip(marken, marken[1:])):
         a, b = fa / FPS, fb / FPS
         lys = [ly for ly in layers if ly.start < b and ly.end > a]
@@ -304,6 +305,8 @@ def build_video(
         key = hashlib.sha1(json.dumps(inhalt).encode()).hexdigest()[:16]
         ziel = cache / f"abschnitt_{i:03d}_{key}.mp4"
         dateien.append(ziel)
+        if not ziel.exists() and key in vorhanden:      # gleicher Inhalt, nur die laufende Nummer hat sich verschoben
+            vorhanden[key].rename(ziel)
         if not ziel.exists():
             auftraege.append((lys, fa, fb, ziel, work / f"filter_{i:03d}.txt", mic, dls))
     for alt in cache.glob("abschnitt_*.mp4"):
@@ -480,6 +483,8 @@ def main(argv=None) -> None:
     base_style = Style(width=size[0], height=size[1], color=args.farbe, arabic_size=args.schriftgroesse,
                        glyphs=args.glyphen, glow=args.glow, glow_color=args.glow_farbe, glow_sauber=args.glow_sauber,
                        translation_font=args.uebersetzung_font)
+    if args.uebersetzung in ("27", "208"):                 # deutsche Übersetzungen
+        base_style.segenswunsch = "Friede sei auf ihm"
     renderers: dict = {}
 
     def renderer_for(color: str | None) -> Renderer:

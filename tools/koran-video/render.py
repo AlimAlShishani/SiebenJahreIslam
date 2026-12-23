@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import textwrap
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -22,6 +23,8 @@ TRANSLATION_FONTS = {
     "ebgaramond": ("ofl/ebgaramond/EBGaramond[wght].ttf", 420, 1.15),
     "lora": ("ofl/lora/Lora-Italic[wght].ttf", 400, 1.0),
 }
+# Zeichen, die einer Übersetzungs-Schrift fehlen und keinen Grundbuchstaben haben (Rest: Punkte/Striche weglassen, ḥ → h)
+SEGEN = "ﷺ"
 FONT_REPO = "https://raw.githubusercontent.com/google/fonts/main/"
 
 LATIN_FONTS = [
@@ -51,6 +54,7 @@ class Style:
     glyphs: str = "v1"  # QCF-Version: v1 oder v2
     glow: float = 0.0  # Leuchten um den arabischen Text, 0 = aus, ~0.6 dezent, 1 = kräftig
     glow_color: str = "#FFFFFF"
+    segenswunsch: str = "peace be upon him"   # Ersatz für ﷺ, wenn die Schrift das Zeichen nicht hat
     glow_sauber: bool = False  # nur ein enger Schein dicht an der Schrift, ohne weiten Dunst (kein Bloom)
 
     translation_font: str = "marcellus"  # Name aus TRANSLATION_FONTS, "system" oder Pfad zu .ttf/.otf
@@ -112,6 +116,30 @@ class Renderer:
                 self._fonts[key] = ImageFont.load_default(size)
         return self._fonts[key]
 
+    def _fehlt(self, zeichen: str) -> bool:
+        """Hat die Übersetzungs-Schrift dieses Zeichen nicht? (Sonst bliebe dort eine Lücke: „Mu ammad“.)"""
+        if zeichen.isspace():
+            return False
+        key = ("fehlt", zeichen)
+        if key not in self._fonts:
+            font = self.latin(64)
+            bild = lambda z: (font.getlength(z), bytes(font.getmask(z)))
+            self._fonts[key] = bild(zeichen) == bild("\U0010FFFD")      # sieht aus wie „Zeichen nicht vorhanden“
+        return self._fonts[key]
+
+    def lesbar(self, text: str) -> str:
+        """Ersetzt Zeichen, die der Schrift fehlen: ḥ → h, ḍ → d, ﷺ → ausgeschriebener Segenswunsch."""
+        out = []
+        for z in unicodedata.normalize("NFC", text):
+            if not self._fehlt(z):
+                out.append(z)
+            elif z == SEGEN:
+                out.append(self.style.segenswunsch)
+            else:
+                out.append("".join(c for c in unicodedata.normalize("NFD", z)
+                                   if not unicodedata.combining(c) and not self._fehlt(c)))
+        return "".join(out)
+
     # ------------------------------------------------------------------ Layout Arabisch
     def _arabic_lines(self, seg: Segment, size: int):
         """Bricht die Wörter (rechts→links) in Zeilen um. Gibt [(zeile, breite)], Wortabstand zurück."""
@@ -170,15 +198,16 @@ class Renderer:
         return self._fonts[key]
 
     def _translation_lines(self, text: str, size: int) -> list[str]:
+        text = self.lesbar(text)
         font = self.latin(size)
         avg = max(1.0, font.getlength("abcdefghijklmnopqrstuvwxyz") / 26)
         width_chars = max(10, int(self.style.text_width / avg))
-        lines = textwrap.wrap(text, width=width_chars)
+        lines = textwrap.wrap(text, width=width_chars, break_on_hyphens=False)
         # gleich viele Zeilen, aber so schmal wie möglich: die Zeilen werden ausgeglichen,
         # statt dass ein einzelnes Wort allein in der letzten Zeile steht
-        while width_chars > 10 and len(textwrap.wrap(text, width=width_chars - 1)) == len(lines):
+        while width_chars > 10 and len(textwrap.wrap(text, width=width_chars - 1, break_on_hyphens=False)) == len(lines):
             width_chars -= 1
-        return textwrap.wrap(text, width=width_chars)
+        return textwrap.wrap(text, width=width_chars, break_on_hyphens=False)
 
     def render(self, seg: Segment, out_ar: Path, out_tr: Path | None, layout: str = "mitte",
                with_graphic: bool = False, graphic_h: int = 0) -> int:

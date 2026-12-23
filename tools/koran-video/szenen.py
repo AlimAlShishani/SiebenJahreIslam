@@ -144,8 +144,10 @@ def auto_bounds(seg: Segment, fits: Fits | None) -> list[int]:
     waqf = {i for i, w in enumerate(words, 1) if WAQF.search(w.text)}
     pauses = sorted(p for p in seg.meta.get("pausen_nach_wort", []) if 1 <= p < n)
 
+    ende = [w for w in seg.words if w.is_end]          # die Verszahl braucht auch Platz in der Zeile
+
     def ok(a: int, b: int) -> bool:
-        return fits is None or fits(words[a - 1:b], b == n)
+        return fits is None or fits(words[a - 1:b] + (ende if b == n else []), b == n)
 
     def split(a: int, b: int) -> list[int]:
         if a >= b or ok(a, b):
@@ -308,7 +310,8 @@ def build_screens(segs: list[Segment], plan: dict, plan_dir: Path | None = None,
                          "zeitstempel.json und Teile (ab_wort/start) prüfen.")
     auto_tr = [sc.key for sc in screens if sc.translation_auto]
     if auto_tr:
-        notes.append("Teil-Übersetzung nur grob aufgeteilt bei: " + ", ".join(auto_tr))
+        notes.append("ACHTUNG – Teil-Übersetzung nur grob aufgeteilt, passt oft nicht zum arabischen Teil "
+                     "(vor dem Rendern im Plan von Hand zuordnen): " + ", ".join(auto_tr))
     return screens, notes
 
 
