@@ -197,9 +197,18 @@ Tool: `tools/koran-video/koran_video.py` (Doku: `tools/koran-video/README.md`).
      und `"start"` (Sekunde der Wiederholung) beginnen.
    - Passt die Anzahl erkannter Verse nicht zur Aufnahme (z. B. andere Verse
      gelesen als angegeben), dem Nutzer sagen, was du hörst.
-7. **Liefern:** `video.mp4` und `capcut-paket.zip` mit SendUserFile schicken,
-   die Szenen-Tabelle (welche Grafik wo) in die Antwort schreiben und kurz
-   sagen, dass Korrekturen einfach als Nachricht gehen.
+7. **Liefern:** `video.mp4`, `capcut-paket.zip` und **immer auch `thumbnail.png`** (Wunsch des
+   Nutzers) mit SendUserFile schicken, die Szenen-Tabelle (welche Grafik wo) in die Antwort schreiben
+   und kurz sagen, dass Korrekturen einfach als Nachricht gehen. Das Thumbnail erzeugt Schritt C
+   automatisch im Videoformat: schwarz, Surenname als Kalligrafie (سورة + Name aus dem
+   quran.com-Surennamen-Font), darunter „Surah <Umschrift>“ und die Bedeutung, ganz unten der
+   YouTube-Name des Nutzers „Alim Al-Shishani“ (`--kanal`). Die Bedeutung kommt englisch von
+   quran.com; bei deutscher Übersetzung `--sure-uebersetzung "<deutsche Bedeutung>"` setzen. Ohne
+   neues Rendern: `python3 tools/koran-video/thumbnail.py --sure S --format 9:16 --ausgabe <ordner>`.
+   Kurze Ausschnitte (z. B. fürs Hochformat/TikTok) aus einer schon fertigen langen Aufnahme: das Stück
+   in einer Pause aus der (bereinigten) Aufnahme schneiden, die Zeitstempel aus deren `zeitstempel.json`
+   um den Schnittpunkt verschieben und mit `--kein-trim --basmala nein --istiadha nein` rendern – keine
+   neue Erkennung nötig.
 8. **Korrekturen** („Vers 3 fängt bei 0:25 an“, „bei Vers 5 lieber Regen“,
    „Vers 7 nicht teilen“): Zeiten in `zeitstempel.json` (Vers-`start` und
    `ende` des vorherigen Verses) bzw. `plan.json` ändern und Schritt C erneut

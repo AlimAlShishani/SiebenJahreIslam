@@ -66,6 +66,9 @@ Nützliche Optionen:
 | `--schwarzweiss` | nur Schwarz-Weiß: Farben aus dem Plan ignorieren, Hintergrund neutral grau |
 | `--schwarz` | einfach reiner schwarzer Hintergrund: kein Verlauf, kein Leuchten, keine Vignette |
 | `--glow-sauber` | sauberer Glow: nur ein enger Schein dicht an der Schrift, ohne weiten Dunst/Bloom (gut mit `--glow 0.3`) |
+| `--kanal "Alim Al-Shishani"` | Kanalname ganz unten im Thumbnail (Standard; leer = keiner) |
+| `--sure-uebersetzung "…"` | Bedeutung des Surennamens im Thumbnail (Standard: englisch von quran.com) |
+| `--kein-thumbnail` | kein `thumbnail.png` erzeugen |
 | `--hintergrund bild.jpg` / `clip.mp4` | eigener Hintergrund (Video wird geloopt, `--abdunkeln 0.35`); ist es dieselbe Datei wie die Rezitation, wird es wie der Ton zugeschnitten und läuft synchron |
 | `--basmala auto/ja/nein` | `auto` = Basmala erwartet, wenn ab Vers 1 gelesen wird (nicht bei Sure 1 und 9) |
 | `--istiadha` | Aufnahme beginnt mit „A'udhu billahi minasch-schaitanir-radschim“ |
@@ -83,6 +86,7 @@ Nützliche Optionen:
 ```
 koran-video-ausgabe/067_001-010/
 ├── video.mp4                 fertiges Video
+├── thumbnail.png             Thumbnail: schwarz, Surenname als Kalligrafie, Umschrift + Bedeutung, Kanalname
 ├── zeitstempel.txt / .json   Start/Ende jedes Verses (+ Wortzeiten, Pausen) und jeder Szene
 ├── planung.txt               Übersicht für den Plan (Wörter, Pausen, automatische Abschnitte)
 ├── plan_vorlage.json         Vorlage mit den automatischen Abschnitten

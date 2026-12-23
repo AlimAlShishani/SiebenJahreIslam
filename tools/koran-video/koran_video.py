@@ -371,6 +371,9 @@ def parse_args(argv=None):
     p.add_argument("--glow", type=float, default=0.45, help="Leuchten um den arabischen Text: 0 = aus, 0.45 = dezent (Standard), 0.8 = kräftig")
     p.add_argument("--glow-sauber", action="store_true",
                    help="sauberer Glow: nur ein enger Schein dicht an der Schrift, ohne weiten Dunst/Bloom")
+    p.add_argument("--kanal", default="Alim Al-Shishani", help="Kanalname ganz unten im Thumbnail (leer = keiner)")
+    p.add_argument("--sure-uebersetzung", help="Bedeutung des Surennamens fürs Thumbnail (Standard: englisch von quran.com)")
+    p.add_argument("--kein-thumbnail", action="store_true", help="kein thumbnail.png erzeugen")
     p.add_argument("--glow-farbe", default="#FFFFFF", help="Farbe des Leuchtens, z. B. #F6D58E für warmes Gold")
     p.add_argument("--partikel", type=float, default=None, help="schwebende Lichtpartikel: 0 = aus, 0.5 = dezent (Standard), 1 = viele/hell")
     p.add_argument("--partikel-farbe", default="#FFE9B8", help="Farbe der Partikel (Standard warmes Weiß)")
@@ -591,6 +594,15 @@ def main(argv=None) -> None:
                     args.abdunkeln if args.hintergrund else 0.0, work, particles, args.glitch, args.hitze, args.vhs,
                     grenzen=[sc.start for sc in screens] + [sc.end for sc in screens], cache=out / "abschnitte")
     shutil.rmtree(work, ignore_errors=True)
+    if not args.kein_thumbnail:
+        # Thumbnail: schwarz, Surenname als Kalligrafie, Umschrift + Bedeutung, unten der Kanalname
+        from thumbnail import make_thumbnail
+        try:
+            make_thumbnail(out / "thumbnail.png", args.sure, size, args.sure_uebersetzung, args.kanal)
+            shutil.copyfile(out / "thumbnail.png", capcut / "thumbnail.png")
+            log("    Thumbnail: thumbnail.png")
+        except Exception as e:  # ein fehlendes Thumbnail soll das fertige Video nicht verhindern
+            log(f"    WARNUNG: Thumbnail nicht erstellt ({e})")
     shutil.make_archive(str(out / "capcut-paket"), "zip", capcut)
     log(f"\nFertig in {time.time() - t_start:.0f}s → {out}/")
     log(f"  Glyphen-Fonts liegen in {FONT_DIR / ('qcf_' + args.glyphen)}")
