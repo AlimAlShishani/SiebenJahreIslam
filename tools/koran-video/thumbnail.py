@@ -95,6 +95,13 @@ def make_thumbnail(path: Path, surah: int, size: tuple[int, int], uebersetzung: 
     x = (W - breite) / 2
     d.text((x - bn[0], top - oben), name, font=f, fill=(255, 255, 255, 255))
     d.text((x + (bn[2] - bn[0]) + luecke - bs[0], top - oben), sura, font=f, fill=(255, 255, 255, 255))
+    # getbbox enthält auch den leeren Vorschub der Zeichen: nach der sichtbaren Tinte mittig rücken
+    tinte = ebene.getbbox()
+    if tinte:
+        versatz = round((W - tinte[0] - tinte[2]) / 2)
+        mittig = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        mittig.paste(ebene, (versatz, 0))
+        ebene = mittig
     tmp = path.with_name(path.stem + "_ebene.png")
     _save(ebene, tmp, False, glow, "#FFFFFF", unit, sauber=True)
     bild = Image.new("RGBA", (W, H), (0, 0, 0, 255))
