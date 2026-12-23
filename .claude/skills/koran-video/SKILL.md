@@ -55,6 +55,22 @@ Tool: `tools/koran-video/koran_video.py` (Doku: `tools/koran-video/README.md`).
    erkannt werden. Stolperer ohne Pause innerhalb eines Stücks findet das Werkzeug nicht – die
    ACHTUNG-Hinweise in planung.txt zeigen solche Stellen; dort mit Lautstärkeverlauf und Whisper auf
    Teilfenstern nachsehen (oft ist es nur eine lange Dehnung oder eine verschobene Versgrenze).
+   **Lehren aus al-Kahf (39 min):** (1) Jede Überlappung zwischen behaltenen Stücken (nächstes Stück
+   beginnt bei einem Wort, das das vorige schon hatte) mit `WhisperModel("medium")` und Wortzeiten
+   anhören: Endet das vorige Stück mit einem abgebrochenen oder falschen Wort („إذا شطـ“, „للكافرين نزلا“
+   statt „عرضا“) oder liest der Neuansatz dieselbe Stelle von ihrem Anfang, ist es ein Fehler → das Stück in
+   `schnitte.json` an der Atempause davor teilen (Lautstärkeverlauf in 50-ms-Schritten, `ende` so setzen,
+   dass `ende` + 0,45 s noch vor dem nächsten Wort liegt) und den Rest auf `behalten: false`. Ein
+   Neuansatz nach dem Atmen 1–6 Wörter zurück (Tajwid: ab sinnvollem Anfang) bleibt. (2) Liest der Nutzer
+   später ab einem früheren Vers alles noch einmal (al-Kahf: 82–86 doppelt), behält das Werkzeug die
+   ERSTE Lesung – meist steckt der Fehler aber genau dort (18:82 „تستطع“ statt „تَسْطِعْ“). Beide
+   Lesungen mit medium vergleichen und die richtige behalten. (3) Behaltene Neuansätze kommen in den Plan
+   (`ab_wort` + `start` = Beginn des Stücks in der bereinigten Aufnahme). Die Zeitzuordnung bereinigt
+   ↔ Original lässt sich aus `schnitte.json` wie in `anwenden()` nachrechnen. Die `pausen_nach_wort`
+   des Abgleichs liegen bei Neuansätzen oft ein Wort daneben; maßgeblich sind die echten Stillen
+   (`detect_silences`, ≥ 0,3 s): Teile enden an jeder echten Pause, haben mindestens zwei Wörter und
+   müssen in beiden Formaten passen (`Renderer.line_count`; bei geplanten Teilen prüft das Tool die
+   Zeilen nicht selbst). Ein Plan, dessen Teile in 16:9 in eine Zeile passen, gilt auch für 9:16.
    „Simple background glow“ / schlicht → `--schlicht --glow 0.2` (weiches Leuchten in der Mitte, keine
    Partikel, kein Hitzeflimmern, keine VHS-Linie, kein Glitch; der Standard-Glow 0.45 erzeugte dem Nutzer
    „zu viel Bloom“). „Keine verschiedenen Farben, einfach schwarz-weiß“ → `--schwarzweiss` (alle Farben
